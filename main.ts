@@ -2,7 +2,7 @@ import { runBars } from './vendor/makefun-bars.ts';
 
 const LOOKBACK = 60;
 const BUY_RECOVERY = 0.004;
-const PRIOR_DECLINE = 0.006;
+const MIN_RANGE = 0.006;
 const TRAILING_STOP = 0.006;
 const COOLDOWN_BARS = 12;
 const ALLOCATION_BPS = 8500n;
@@ -34,9 +34,8 @@ await runBars({
     peakSinceEntry = 0;
     if (batch.seq - lastExit < COOLDOWN_BARS) return [];
     const low = Math.min(...closes);
-    const beforeLow = closes.slice(0, closes.indexOf(low));
-    const highBeforeLow = Math.max(...beforeLow);
-    if (low > highBeforeLow * (1 - PRIOR_DECLINE) || close < low * (1 + BUY_RECOVERY)) return [];
+    const high = Math.max(...closes);
+    if (low > high * (1 - MIN_RANGE) || close < low * (1 + BUY_RECOVERY)) return [];
 
     const budget = state.cash * ALLOCATION_BPS / 10000n;
     const room = state.weightRoom(bar.symbol);
